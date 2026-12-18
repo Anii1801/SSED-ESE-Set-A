@@ -282,6 +282,24 @@ The third query requires cAdvisor/kubelet container metrics. If unavailable in D
 
 Evaluate approximately once per minute. Use a 2-minute pending period. Grafana alert setup must be confirmed in the UI because this repository exports the dashboard JSON but Grafana provisioning does not create UI alert rules from the dashboard JSON.
 
+### Container CPU metrics (verified)
+
+Docker Desktop's kubelet exposes cAdvisor metrics through the Kubernetes API node proxy:
+
+```text
+/api/v1/nodes/docker-desktop/proxy/metrics/cadvisor
+```
+
+Prometheus scrapes this endpoint over HTTPS using the `prometheus` service-account bearer token and Kubernetes CA certificate. The job is `docker-desktop-cadvisor` and the target is `UP`.
+
+Docker Desktop cAdvisor returns pod-level CPU series for this environment and does not consistently provide a native `container` label. Prometheus applies `metric_relabel_configs` to copy the pod name into `container`, allowing the required query to operate:
+
+```promql
+sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
+```
+
+Verified result: the query returned an actual CPU rate, for example approximately `0.0034886933333333242` cores. The exact value changes with runtime activity. The Grafana Backend CPU Usage panel uses this container query as the primary series and retains `sum(rate(bookstore_process_cpu_seconds_total{job="bookstore-backend"}[5m]))` as a process-level fallback.
+
 ---
 
 Best of Luck

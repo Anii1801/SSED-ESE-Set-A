@@ -17,3 +17,18 @@ scrape_configs:
         action: keep
         regex: http
     metrics_path: /metrics
+  - job_name: 'docker-desktop-cadvisor'
+    scheme: https
+    metrics_path: /api/v1/nodes/docker-desktop/proxy/metrics/cadvisor
+    bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+    tls_config:
+      ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+    static_configs:
+      - targets: ['kubernetes.default.svc']
+        labels:
+          node: docker-desktop
+    metric_relabel_configs:
+      - source_labels: [pod]
+        target_label: container
+        regex: (.+)
+        replacement: $1
