@@ -12,6 +12,6 @@ sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="",
 Verified result:
 status=success
 resultType=vector
-value=0.0034886933333333242 cores (sampled at verification time)
+value=0.028800698001428288 cores (latest sampled value)
 
-The Docker Desktop cAdvisor endpoint exposes pod-level CPU series. Prometheus metric relabeling copies pod to container so the required Prometheus selector can match the five bookstore pods. The Grafana panel retains the backend process CPU metric as a fallback target.
+The Docker Desktop cAdvisor endpoint exposes pod-level CPU series. Prometheus metric relabeling copies pod to container so the required Prometheus selector can match the five bookstore pods. Grafana panel `Bookstore Container CPU Usage` uses this exact query and displays the unit as CPU cores.

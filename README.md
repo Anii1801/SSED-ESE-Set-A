@@ -298,7 +298,7 @@ Docker Desktop cAdvisor returns pod-level CPU series for this environment and do
 sum(rate(container_cpu_usage_seconds_total{namespace="bookstore", container!="", container!="POD"}[5m]))
 ```
 
-Verified result: the query returned an actual CPU rate, for example approximately `0.0034886933333333242` cores. The exact value changes with runtime activity. The Grafana Backend CPU Usage panel uses this container query as the primary series and retains `sum(rate(bookstore_process_cpu_seconds_total{job="bookstore-backend"}[5m]))` as a process-level fallback.
+Verified successfully against Prometheus: the exact query above returns actual CPU-rate data for the `bookstore` namespace. The exact value changes with runtime activity. The Grafana panel is named `Bookstore Container CPU Usage`, uses this exact query, and displays CPU cores as the unit.
 
 ---
 
